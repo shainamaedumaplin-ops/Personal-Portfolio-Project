@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { login } from '@/routes';
 
 type Profile = {
@@ -45,21 +45,24 @@ const skills = [
     },
 ];
 
-const contact = reactive({
+const contactForm = useForm({
     name: '',
     email: '',
     subject: '',
     message: '',
 });
-const submitted = reactive({ value: false });
+const submitted = ref(false);
 const mobileMenuOpen = ref(false);
 
 function submitContact() {
-    submitted.value = true;
-    contact.name = '';
-    contact.email = '';
-    contact.subject = '';
-    contact.message = '';
+    submitted.value = false;
+    contactForm.post('/contact', {
+        preserveScroll: true,
+        onSuccess: () => {
+            contactForm.reset();
+            submitted.value = true;
+        },
+    });
 }
 
 function closeMobileMenu() {
@@ -113,7 +116,6 @@ function closeMobileMenu() {
                         aria-label="Mobile navigation"
                     >
                         <div class="drawer-header">
-                            <span>Navigation</span>
                             <button
                                 class="drawer-close"
                                 type="button"
@@ -238,57 +240,95 @@ function closeMobileMenu() {
 
             <section id="contact" class="contact">
                 <h2 class="section-title">Contact<span>Me</span></h2>
-                <form class="contact-form" @submit.prevent="submitContact">
+                <form
+                    class="contact-form"
+                    novalidate
+                    @submit.prevent="submitContact"
+                >
                     <div class="input-box">
                         <label for="name">Name</label>
                         <input
                             id="name"
-                            v-model="contact.name"
+                            v-model="contactForm.name"
                             type="text"
                             name="name"
                             placeholder="Your full name"
-                            required
+                            :aria-invalid="Boolean(contactForm.errors.name)"
                         />
+                        <p
+                            v-if="contactForm.errors.name"
+                            class="field-error"
+                            role="alert"
+                        >
+                            {{ contactForm.errors.name }}
+                        </p>
                     </div>
                     <div class="input-box">
                         <label for="email">Email</label>
                         <input
                             id="email"
-                            v-model="contact.email"
+                            v-model="contactForm.email"
                             type="email"
                             name="email"
                             placeholder="name@example.com"
-                            required
+                            :aria-invalid="Boolean(contactForm.errors.email)"
                         />
+                        <p
+                            v-if="contactForm.errors.email"
+                            class="field-error"
+                            role="alert"
+                        >
+                            {{ contactForm.errors.email }}
+                        </p>
                     </div>
                     <div class="input-box">
                         <label for="subject">Subject</label>
                         <input
                             id="subject"
-                            v-model="contact.subject"
+                            v-model="contactForm.subject"
                             type="text"
                             name="subject"
                             placeholder="What is this about?"
-                            required
+                            :aria-invalid="Boolean(contactForm.errors.subject)"
                         />
+                        <p
+                            v-if="contactForm.errors.subject"
+                            class="field-error"
+                            role="alert"
+                        >
+                            {{ contactForm.errors.subject }}
+                        </p>
                     </div>
                     <div class="input-box">
                         <label for="message">Message</label>
                         <textarea
                             id="message"
-                            v-model="contact.message"
+                            v-model="contactForm.message"
                             name="message"
                             rows="6"
                             placeholder="Your message"
-                            required
+                            :aria-invalid="Boolean(contactForm.errors.message)"
                         ></textarea>
+                        <p
+                            v-if="contactForm.errors.message"
+                            class="field-error"
+                            role="alert"
+                        >
+                            {{ contactForm.errors.message }}
+                        </p>
                     </div>
-                    <button type="submit" class="send-btn">Send Message</button>
-                    <p
-                        v-if="submitted.value"
-                        class="form-feedback"
-                        role="status"
+                    <button
+                        type="submit"
+                        class="send-btn"
+                        :disabled="contactForm.processing"
                     >
+                        {{
+                            contactForm.processing
+                                ? 'Sending...'
+                                : 'Send Message'
+                        }}
+                    </button>
+                    <p v-if="submitted" class="form-feedback" role="status">
                         Thanks for reaching out! Your message has been received.
                     </p>
                 </form>
@@ -318,6 +358,9 @@ function closeMobileMenu() {
 }
 
 .portfolio-page {
+    --section-top-padding: 5rem;
+    --section-scroll-offset: 5.5rem;
+
     min-height: 100vh;
     background-color: #1e2124;
     color: #fff;
@@ -325,8 +368,8 @@ function closeMobileMenu() {
 
 .portfolio-page section {
     min-height: 100vh;
-    padding: 5rem 5% 3rem;
-    scroll-margin-top: 5.5rem;
+    padding: var(--section-top-padding) 5% 3rem;
+    scroll-margin-top: var(--section-scroll-offset);
 }
 
 .section-title {
@@ -397,6 +440,11 @@ function closeMobileMenu() {
     border-color: #3eb7bb;
 }
 
+.nav a:focus-visible {
+    outline: 2px solid #3eb7bb;
+    outline-offset: 4px;
+}
+
 .menu-toggle {
     display: none;
     color: #3eb7bb;
@@ -421,7 +469,7 @@ function closeMobileMenu() {
     width: min(85vw, 320px);
     height: 100%;
     flex-direction: column;
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem;
     background: #1e2124;
     border-left: 1px solid rgba(62, 183, 187, 0.35);
     box-shadow: -12px 0 35px rgba(0, 0, 0, 0.35);
@@ -429,13 +477,11 @@ function closeMobileMenu() {
 
 .drawer-header {
     display: flex;
+    min-height: 2.5rem;
     align-items: center;
-    justify-content: space-between;
-    padding-bottom: 1.25rem;
-    color: #3eb7bb;
+    justify-content: flex-end;
+    padding-bottom: 0.75rem;
     border-bottom: 1px solid rgba(124, 122, 108, 0.55);
-    font-size: 1.1rem;
-    font-weight: 600;
 }
 
 .drawer-close {
@@ -504,9 +550,7 @@ function closeMobileMenu() {
 
 .menu-toggle:focus-visible,
 .drawer-close:focus-visible,
-.nav a:focus-visible,
-.drawer-nav a:focus-visible,
-.drawer-nav button:focus-visible {
+.drawer-nav a:focus-visible {
     outline: 2px solid #3eb7bb;
     outline-offset: 4px;
 }
@@ -587,22 +631,24 @@ function closeMobileMenu() {
     transform: scale(1.02);
 }
 
-.skills {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
 .skills-content {
     width: 100%;
     max-width: 1100px;
+    margin: 0 auto;
+}
+
+.skills-content > .section-title {
+    text-align: center;
 }
 
 .skills-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-content: center;
     gap: 2rem;
-    margin-top: 3rem;
+    width: 100%;
+    max-width: 1100px;
+    margin: 3rem auto 0;
 }
 
 .skill-card {
@@ -660,14 +706,17 @@ function closeMobileMenu() {
 }
 
 .projects-container {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 2rem;
     margin: 0 auto;
 }
 
 .project-card {
     display: flex;
+    flex: 0 1 330px;
+    max-width: 330px;
     flex-direction: column;
     overflow: hidden;
     background-color: #1e2020;
@@ -743,7 +792,6 @@ function closeMobileMenu() {
 }
 
 .contact {
-    padding: 5rem 1.5rem;
     background-color: #282b2b;
 }
 
@@ -791,6 +839,11 @@ function closeMobileMenu() {
     box-shadow: 0 0 0 3px rgba(238, 108, 41, 0.25);
 }
 
+.field-error {
+    color: #fc6119;
+    font-size: 0.875rem;
+}
+
 .send-btn {
     align-self: flex-end;
     padding: 0.85rem 2rem;
@@ -811,7 +864,16 @@ function closeMobileMenu() {
     transform: translateY(-2px);
 }
 
+.send-btn:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+
 .form-feedback {
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(68, 161, 164, 0.4);
+    border-radius: 6px;
+    background-color: rgba(68, 161, 164, 0.1);
     color: #44a1a4;
     text-align: right;
 }
@@ -829,6 +891,11 @@ function closeMobileMenu() {
 }
 
 @media (max-width: 768px) {
+    .portfolio-page {
+        --section-top-padding: 4rem;
+        --section-scroll-offset: 4rem;
+    }
+
     .header {
         gap: 1rem;
         padding: 0.8rem 4%;
@@ -850,7 +917,6 @@ function closeMobileMenu() {
     .about {
         flex-direction: column;
         gap: 2rem;
-        padding: 4rem 6%;
         text-align: center;
     }
 
@@ -879,28 +945,13 @@ function closeMobileMenu() {
         font-size: 2rem;
     }
 
-    .portfolio-page section {
-        scroll-margin-top: 120px;
-    }
-
     .skills-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
     }
 
-    .projects-container {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .about,
-    .skills {
+    .about {
         min-height: auto;
-        padding: 4rem 6%;
-    }
-
-    .projects,
-    .contact {
-        padding: 4rem 1.25rem;
     }
 }
 

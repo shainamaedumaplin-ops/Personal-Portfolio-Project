@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { ArrowUpRight, FolderGit2, Globe2 } from '@lucide/vue';
 import { dashboard, home } from '@/routes';
 import { index as manageProjects } from '@/routes/manage/projects';
+
+const props = defineProps<{
+    projectsCount: number;
+    skillsCount: number;
+    lastUpdated: string;
+    messagesCount: number;
+}>();
 
 defineOptions({
     layout: {
@@ -19,194 +25,226 @@ defineOptions({
 <template>
     <Head title="Dashboard" />
 
-    <main class="dashboard-page">
-        <header class="dashboard-heading">
-            <p class="eyebrow">Portfolio workspace</p>
-            <h1>Dashboard</h1>
-            <p>Manage your portfolio and keep your public work up to date.</p>
-        </header>
+    <div class="dashboard-page">
+        <div class="dashboard-overview">
+            <header class="welcome-heading">
+                <h1>Welcome, Shaina</h1>
+                <p>Here is an overview of your portfolio.</p>
+            </header>
 
-        <section
-            class="dashboard-grid"
-            aria-label="Portfolio dashboard actions"
-        >
-            <article class="dashboard-card manage-card">
-                <div class="card-icon">
-                    <FolderGit2 aria-hidden="true" />
-                </div>
-                <p class="card-label">PROJECTS</p>
-                <h2>Manage your projects</h2>
-                <p class="card-description">
-                    Add new work, update project details, or remove projects
-                    that are no longer part of your portfolio.
-                </p>
-                <Link class="primary-link" :href="manageProjects()">
-                    Manage Projects
-                    <ArrowUpRight aria-hidden="true" />
-                </Link>
-            </article>
+            <section class="stats-grid" aria-label="Portfolio overview">
+                <article class="stat-card">
+                    <p class="stat-label">Projects</p>
+                    <p class="stat-value projects-value">
+                        {{ props.projectsCount }}
+                    </p>
+                </article>
 
-            <article class="dashboard-card public-card">
-                <div class="card-icon teal-icon">
-                    <Globe2 aria-hidden="true" />
-                </div>
-                <p class="card-label">PUBLIC PAGE</p>
-                <h2>View your portfolio</h2>
-                <p class="card-description">
-                    Preview the public page visitors see. Your saved projects
-                    appear there automatically.
-                </p>
-                <Link class="secondary-link" :href="home()" target="_blank">
-                    Open public portfolio
-                    <ArrowUpRight aria-hidden="true" />
+                <article class="stat-card">
+                    <p class="stat-label">Skills</p>
+                    <p class="stat-value skills-value">
+                        {{ props.skillsCount }}
+                    </p>
+                </article>
+
+                <article class="stat-card">
+                    <p class="stat-label">Last update</p>
+                    <p class="stat-value last-updated">
+                        {{ props.lastUpdated }}
+                    </p>
+                </article>
+
+                <Link
+                    class="stat-card messages-card"
+                    href="/messages"
+                    aria-label="Messages, view inbox"
+                >
+                    <p class="stat-label">Messages</p>
+                    <p class="stat-value messages-value">
+                        {{ props.messagesCount }}
+                    </p>
+                    <span class="messages-hint">View inbox</span>
                 </Link>
-            </article>
-        </section>
-    </main>
+            </section>
+
+            <div class="dashboard-actions">
+                <Link class="manage-link" :href="manageProjects()">
+                    Manage projects
+                </Link>
+                <Link class="public-link" :href="home()">
+                    View public portfolio
+                </Link>
+            </div>
+        </div>
+    </div>
 </template>
 
 <style scoped>
 .dashboard-page {
     width: min(100%, 1200px);
     margin: 0 auto;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    min-height: calc(100vh - 4rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
     color: #fff;
 }
 
-.dashboard-heading {
-    margin-bottom: 2rem;
+.dashboard-overview {
+    width: min(100%, 1120px);
+    margin: 0 auto;
 }
 
-.eyebrow,
-.card-label {
-    color: #44a1a4;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-}
-
-.dashboard-heading h1 {
-    margin-top: 0.4rem;
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
+.welcome-heading h1 {
+    color: #fff;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
     font-weight: 700;
+    line-height: 1.2;
 }
 
-.dashboard-heading > p:last-child {
-    margin-top: 0.55rem;
-    color: #d4d4d4;
-}
-
-.dashboard-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-}
-
-.dashboard-card {
-    display: flex;
-    min-height: 270px;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    background: #282b2b;
-    border: 1px solid rgba(237, 238, 234, 0.15);
-    border-radius: 0.9rem;
-}
-
-.manage-card {
-    border-top: 2px solid #ee6c29;
-}
-
-.public-card {
-    border-top: 2px solid #3eb7bb;
-}
-
-.card-icon {
-    display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: 1.25rem;
-    place-items: center;
-    color: #fc6119;
-    background: #1e2020;
-    border: 1px solid rgba(238, 108, 41, 0.35);
-    border-radius: 0.75rem;
-}
-
-.card-icon svg {
-    width: 1.25rem;
-    height: 1.25rem;
-}
-
-.teal-icon {
-    color: #3eb7bb;
-    border-color: rgba(62, 183, 187, 0.35);
-}
-
-.card-label {
-    margin-bottom: 0.4rem;
-}
-
-.dashboard-card h2 {
-    font-size: 1.2rem;
-    font-weight: 700;
-}
-
-.card-description {
-    max-width: 34rem;
+.welcome-heading p {
     margin-top: 0.6rem;
     color: #d4d4d4;
-    line-height: 1.65;
+    font-size: 0.95rem;
 }
 
-.primary-link,
-.secondary-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.stat-card {
+    min-width: 0;
+    min-height: 8.5rem;
+    padding: 1.25rem 1.5rem;
+    background: #282b2b;
+    border: 1px solid rgba(237, 238, 234, 0.15);
+    border-radius: 0.85rem;
+}
+
+.messages-card {
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.messages-card:hover {
+    transform: translateY(-2px);
+    border-color: #44a1a4;
+}
+
+.messages-card:focus-visible {
+    outline: 2px solid #44a1a4;
+    outline-offset: 3px;
+}
+
+.messages-value {
+    color: #44a1a4;
+}
+
+.messages-hint {
     margin-top: auto;
-    padding: 0.7rem 1rem;
+    padding-top: 0.35rem;
+    color: #44a1a4;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stat-label {
+    color: #9ca3af;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    margin-top: 0.7rem;
+    color: #fff;
+    font-size: clamp(1.65rem, 3vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.projects-value {
+    color: #ee6c29;
+}
+
+.skills-value {
+    color: #44a1a4;
+}
+
+.last-updated {
+    color: #fff;
+    font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.manage-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.7rem 1.15rem;
+    color: #fff;
+    background: #ee6c29;
     border-radius: 0.55rem;
     font-size: 0.9rem;
     font-weight: 600;
-    transition:
-        background-color 0.2s ease,
-        color 0.2s ease;
+    transition: background-color 0.2s ease;
 }
 
-.primary-link {
-    color: #fff;
+.manage-link:hover {
     background: #ee6c29;
 }
 
-.primary-link:hover {
-    background: #fc6119;
+.manage-link:focus-visible {
+    outline: 2px solid #ee6c29;
+    outline-offset: 3px;
 }
 
-.secondary-link {
+.public-link {
     color: #44a1a4;
-    border: 1px solid #3eb7bb;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 0.2s ease;
 }
 
-.secondary-link:hover {
-    color: #1e2124;
-    background: #3eb7bb;
+.public-link:hover {
+    color: #3eb7bb;
+    text-decoration: underline;
 }
 
-.primary-link svg,
-.secondary-link svg {
-    width: 1rem;
-    height: 1rem;
+.public-link:focus-visible {
+    outline: 2px solid #3eb7bb;
+    outline-offset: 3px;
 }
 
-@media (max-width: 700px) {
-    .dashboard-grid {
+@media (max-width: 720px) {
+    .stats-grid {
         grid-template-columns: minmax(0, 1fr);
+        gap: 0.75rem;
+        margin-top: 1.5rem;
     }
 
-    .dashboard-card {
-        min-height: 240px;
+    .stat-card {
+        min-height: 7rem;
+    }
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { FolderGit2, LayoutGrid, Settings } from '@lucide/vue';
+import { FolderGit2, LayoutGrid, Mail, Settings } from '@lucide/vue';
 import { computed } from 'vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
@@ -19,6 +19,11 @@ import { index as manageProjects } from '@/routes/manage/projects';
 import type { NavItem } from '@/types';
 
 const page = usePage();
+const unreadMessagesCount = computed(() => {
+    const count = page.props.unreadMessagesCount;
+
+    return typeof count === 'number' ? count : 0;
+});
 const mainNavItems = computed<NavItem[]>(() => [
     {
         title: 'Dashboard',
@@ -31,6 +36,12 @@ const mainNavItems = computed<NavItem[]>(() => [
                   title: 'Manage Projects',
                   href: manageProjects(),
                   icon: FolderGit2,
+              },
+              {
+                  title: 'Inbox',
+                  href: '/messages',
+                  icon: Mail,
+                  badge: unreadMessagesCount.value,
               },
           ]
         : []),

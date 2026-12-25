@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import {
     SidebarGroup,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -28,6 +29,12 @@ const { isCurrentUrl } = useCurrentUrl();
                     <Link :href="item.href">
                         <component :is="item.icon" />
                         <span>{{ item.title }}</span>
+                        <SidebarMenuBadge
+                            v-if="item.badge && item.badge > 0"
+                            class="bg-[#ee6c29] font-bold text-[#1e2020]"
+                        >
+                            {{ item.badge }}
+                        </SidebarMenuBadge>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

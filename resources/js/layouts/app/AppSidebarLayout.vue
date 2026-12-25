@@ -57,13 +57,13 @@ withDefaults(defineProps<Props>(), {
 }
 
 .private-layout :deep([data-sidebar='menu-button'][data-active='true']) {
-    color: #fc6119;
+    color: #ee6c29;
     background: #1e2020;
     border: 1px solid #ee6c29;
 }
 
 .private-layout :deep([data-sidebar='menu-button']:focus-visible) {
-    outline: 2px solid #fc6119;
+    outline: 2px solid #ee6c29;
     outline-offset: 2px;
 }
 </style>
