@@ -66,9 +66,7 @@ Open the URL printed by `php artisan serve` (typically `http://localhost:8000`).
 ## Key routes
 
 | Method | URI | Route name | Access | Purpose |
-|---|---|---|---|---|<img width="1912" height="971" alt="Screenshot 2026-12-25 182929" src="https://github.com/user-attachments/assets/0b1bcd6e-759d-41fe-9c79-d8325fd4824e" />
-<img width="1902" height="971" alt="Screenshot 2026-12-25 182725" src="https://github.com/user-attachments/assets/787ad12d-626a-440b-9c5b-65df58def63c" />
-
+|---|---|---|---|---|
 | `GET` | `/` | `home` | Public | Display the portfolio and saved projects. |
 | `POST` | `/contact` | `contact.store` | Public | Validate and save a Contact Me submission. |
 | `GET` | `/dashboard` | `dashboard` | Authenticated owner | Show portfolio and message statistics. |
@@ -79,4 +77,6 @@ Open the URL printed by `php artisan serve` (typically `http://localhost:8000`).
 | `GET` | `/messages` | `messages.index` | Authenticated owner | View contact messages and unread status. |
 | `PATCH` | `/messages/{message}/read` | `messages.read` | Authenticated owner | Mark a message as read. |
 
-Authentication routes, including `/login`, are provided by Laravel Fortify. The settings routes are defined separately in `routes/settings.php`.
+Authentication routes, including `/login`, are provided by Laravel Fortify. The settings routes are defined separately in `routes/settings.php`.                    <img width="1912" height="971" alt="Screenshot 2026-12-25 182929" src="https://github.com/user-attachments/assets/0b1bcd6e-759d-41fe-9c79-d8325fd4824e" />
+<img width="1902" height="971" alt="Screenshot 2026-12-25 182725" src="https://github.com/user-attachments/assets/787ad12d-626a-440b-9c5b-65df58def63c" />
+
